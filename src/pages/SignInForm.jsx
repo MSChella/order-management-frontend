@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
-
-import axios from '../config/axios-config';
-
+import { useNavigate } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import '../pages/SignInForm.css';
 import axiosInstance from '../config/axios-config';
@@ -12,7 +9,7 @@ import axiosInstance from '../config/axios-config';
 const SignInForm = () => {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [authenticated, setAuthenticated] = useState(!!localStorage.getItem('token'));
+    const [error, setError] = useState('');
 
     const navigate = useNavigate();
     const handleSignin = async (e) => {
@@ -22,11 +19,12 @@ const SignInForm = () => {
             console.log('Signin successful:', response.data);
 
             localStorage.setItem('token', response.data.token)
-            setAuthenticated(true);
+            setError('');
             navigate('/');
         } catch (error) {
-            console.error('Error during signin:', error.response.data.message);
-
+            const message = error.response?.data?.message || error.message || 'Unable to sign in';
+            console.error('Error during signin:', message);
+            setError(message);
         }
     };
 
@@ -42,7 +40,8 @@ const SignInForm = () => {
                     <div className="card">
                         <div className="card-body">
                             <h3 className="card-title text-center mb-4">Sign In</h3>
-                            <form>
+                            {error && <div className="alert alert-danger" role="alert">{error}</div>}
+                            <form onSubmit={handleSignin}>
                                 <div className="mb-3">
                                     <label htmlFor="email" className="form-label">Email</label>
                                     <input type="text" placeholder="Username" value={username} onChange={(e) => setUsername(e.target.value)} />
@@ -55,7 +54,7 @@ const SignInForm = () => {
                                     <input type="checkbox" className="form-check-input" id="rememberMe" />
                                     <label className="form-check-label" htmlFor="rememberMe">Remember me</label>
                                 </div>
-                                <button type="submit" onClick={handleSignin} className="btn btn-primary w-100">Sign In</button>
+                                <button type="submit" className="btn btn-primary w-100">Sign In</button>
 
 
 
